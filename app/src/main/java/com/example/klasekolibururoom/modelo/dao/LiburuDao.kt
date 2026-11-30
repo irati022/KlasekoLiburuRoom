@@ -9,10 +9,11 @@ import com.example.klasekolibururoom.modelo.entitateak.LiburuEntity
 
 @Dao
 interface LiburuDao {
-    @Insert
-    suspend fun insert(liburu: LiburuEntity)
 
-    @Insert
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insert(liburu: LiburuEntity): Long
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertAll(liburuak: List<LiburuEntity>)
 
     @Update

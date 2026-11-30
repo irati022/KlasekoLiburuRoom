@@ -1,5 +1,6 @@
 package com.example.klasekolibururoom.ui.pantailak
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -127,16 +128,33 @@ fun LiburuakPantaila(viewModel: LiburuViewModel) {
                                 egilea = egilea,
                                 data = data
                             )
-                        )
-                        izenburua = ""
-                        egilea = ""
-                        data = ""
+                        ) { idSortuta ->
+
+                            if (idSortuta == -1L) {
+                                Toast.makeText(
+                                    viewModel.getApplication(),
+                                    "Errorea liburua sartzean",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+
+                            } else {
+                                Toast.makeText(
+                                    viewModel.getApplication(),
+                                    "Liburua sortuta ID: $idSortuta",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+
+                                // Eremuak garbitzen ditu
+                                izenburua = ""
+                                egilea = ""
+                                data = ""
+                            }
+                        }
                     }
                 }
             ) {
                 Text("Liburua gehitu")
             }
-
             // --- Liburuen zerrenda ---
             if (showData) {
                 liburuak.forEach { liburu ->
@@ -154,3 +172,4 @@ fun LiburuakPantaila(viewModel: LiburuViewModel) {
         }
     }
 }
+

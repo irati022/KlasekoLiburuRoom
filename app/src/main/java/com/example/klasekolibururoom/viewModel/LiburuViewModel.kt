@@ -40,19 +40,29 @@ class LiburuViewModel(private val dao: LiburuDao, application: Application) : An
     }
 
     //Aurrepopulazioa kargatu zerrenda
+    // Aurrepopulazioa: liburuak datu-basean sartzen ditu
     fun prePopulate() {
+
         val liburuakPre = listOf(
             LiburuEntity(izenburua = "Mobby Dick", egilea = "Herman Melville", data = "1851"),
             LiburuEntity(izenburua = "Mobby Dick 2", egilea = "Herman Melville", data = "1851"),
             LiburuEntity(izenburua = "Mobby Dick 3", egilea = "Herman Melville", data = "1851"),
             LiburuEntity(izenburua = "Mobby Dick 4", egilea = "Herman Melville", data = "1851"),
-            LiburuEntity(izenburua = "Mobby Dick 5", egilea = "Herman Melville", data = "1851"),
+            LiburuEntity(izenburua = "Mobby Dick 5", egilea = "Herman Melville", data = "1851")
         )
+
         viewModelScope.launch {
             try {
+                // Liburu guztiak sartzen ditu
                 dao.insertAll(liburuakPre)
-                getBooks()
-            }catch(e: Exception){
+
+                // Datu-baseko zerrenda eguneratzen du
+                val zerrenda = dao.getAll()
+                _liburuak.value = zerrenda
+
+                showToast("Liburuak ondo gehitu dira")
+
+            } catch (e: Exception) {
                 showToast("Errorea datuak sartzean: ${e.message ?: ""}")
             }
         }
@@ -69,11 +79,18 @@ class LiburuViewModel(private val dao: LiburuDao, application: Application) : An
         }
     }
 
-    fun insert(liburu: LiburuEntity) {
+    fun insert(
+        liburu: LiburuEntity,
+        onResult: (Long) -> Unit
+    ) {
         viewModelScope.launch {
             try {
-                dao.insert(liburu)
-                getBooks()
+                // Liburua datu-basean gordetzen du
+                val id = dao.insert(liburu)
+
+                // Lortutako IDa itzultzen du
+                onResult(id)
+
             } catch (e: Exception) {
                 showToast("Errorea liburua gehitzean: ${e.message ?: ""}")
             }
