@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.example.klasekolibururoom.modelo.entitateak.EgileEntity
-import com.example.klasekolibururoom.modelo.entitateak.LiburuEntity
 
 @Dao
 interface EgileDao {
@@ -24,7 +23,7 @@ interface EgileDao {
     suspend fun delete(egile: EgileEntity)
 
     @Query("SELECT * FROM egileak")
-    suspend fun getAll(): List<LiburuEntity>
+    suspend fun getAll(): List<EgileEntity>
 
     @Query("SELECT * FROM egileak WHERE nan = :id")
     suspend fun getById(id: Int): EgileEntity?

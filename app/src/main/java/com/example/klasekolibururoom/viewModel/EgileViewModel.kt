@@ -1,19 +1,21 @@
 package com.example.klasekolibururoom.viewModel
 
+import android.app.Application
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.klasekolibururoom.modelo.dao.EgileDao
 import com.example.klasekolibururoom.modelo.entitateak.EgileEntity
-import com.example.klasekolibururoom.modelo.entitateak.LiburuEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class EgileViewModel {
+class EgileViewModel(private val dao: EgileDao, application: Application) : AndroidViewModel(application) {
     var nana by mutableStateOf("")
     var email by mutableStateOf("")
     var izenAbizenak by mutableStateOf("")
@@ -21,8 +23,8 @@ class EgileViewModel {
     var argitaratutakoLiburuKopurua by mutableStateOf("")
 
 
-    private val _liburuak = MutableStateFlow<List<LiburuEntity>>(emptyList())
-    val liburuak: StateFlow<List<LiburuEntity>> = _liburuak
+    private val _egileak = MutableStateFlow<List<EgileEntity>>(emptyList())
+    val egileak: StateFlow<List<EgileEntity>> = _egileak
 
 
     private suspend fun showToast(message: String) {
@@ -48,11 +50,10 @@ class EgileViewModel {
                 // Liburu guztiak sartzen ditu
                 dao.insertAll(egileakPre)
 
-                // Datu-baseko zerrenda eguneratzen du
                 val zerrenda = dao.getAll()
-                _liburuak.value = zerrenda
+                _egileak.value = zerrenda
 
-                showToast("Liburuak ondo gehitu dira")
+                showToast("Egilea ondo gehitu dira")
 
             } catch (e: Exception) {
                 showToast("Errorea datuak sartzean: ${e.message ?: ""}")
@@ -60,31 +61,29 @@ class EgileViewModel {
         }
     }
 
-    fun getBooks() {
+    fun getEgilea() {
         viewModelScope.launch {
             try{
                 val zerrenda = dao.getAll()
-                _liburuak.value = zerrenda
+                _egileak.value = zerrenda
             } catch (e: Exception) {
-                showToast("Errorea liburuak irakurtzean: ${e.message ?: ""}")
+                showToast("Errorea egilea irakurtzean: ${e.message ?: ""}")
             }
         }
     }
 
     fun insert(
-        liburu: LiburuEntity,
+        egile: EgileEntity,
         onResult: (Long) -> Unit
     ) {
         viewModelScope.launch {
             try {
-                // Liburua datu-basean gordetzen du
-                val id = dao.insert(liburu)
+                val id = dao.insert(egile)
 
-                // Lortutako IDa itzultzen du
                 onResult(id)
 
             } catch (e: Exception) {
-                showToast("Errorea liburua gehitzean: ${e.message ?: ""}")
+                showToast("Errorea egilea gehitzean: ${e.message ?: ""}")
             }
         }
     }
